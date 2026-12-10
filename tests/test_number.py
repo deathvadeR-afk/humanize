@@ -377,3 +377,63 @@ def test_clamp(test_args: list[typing.Any], expected: str) -> None:
 )
 def test_metric(test_args: list[typing.Any], expected: str) -> None:
     assert humanize.metric(*test_args) == expected
+
+
+def test_signed_positive_whole_number() -> None:
+    assert humanize.signed(5) == "+5"
+
+
+def test_signed_negative_whole_number() -> None:
+    assert humanize.signed(-5) == "-5"
+
+
+def test_signed_zero_has_no_sign() -> None:
+    assert humanize.signed(0) == "0"
+
+
+def test_signed_float_keeps_decimals_without_ndigits() -> None:
+    assert humanize.signed(2.567) == "+2.567"
+
+
+def test_signed_whole_float_has_no_decimals() -> None:
+    assert humanize.signed(5.0) == "+5"
+
+
+def test_signed_rounds_positive_float() -> None:
+    assert humanize.signed(2.567, 1) == "+2.6"
+
+
+def test_signed_rounds_negative_float() -> None:
+    assert humanize.signed(-2.567, 1) == "-2.6"
+
+
+def test_signed_drops_sign_when_rounds_to_zero() -> None:
+    assert humanize.signed(-0.04, 1) == "0"
+
+
+def test_signed_true_is_positive_one() -> None:
+    assert humanize.signed(True) == "+1"
+
+
+def test_signed_false_is_zero() -> None:
+    assert humanize.signed(False) == "0"
+
+
+def test_signed_non_numeric_string_unchanged() -> None:
+    assert humanize.signed("abc") == "abc"
+
+
+def test_signed_none_returns_string_form() -> None:
+    assert humanize.signed(None) == "None"
+
+
+def test_signed_numeric_string() -> None:
+    assert humanize.signed("-5") == "-5"
+
+
+def test_signed_in_package_exports() -> None:
+    assert "signed" in humanize.__all__
+
+
+def test_signed_top_level_call() -> None:
+    assert humanize.signed(5) == "+5"
