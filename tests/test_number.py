@@ -377,3 +377,30 @@ def test_clamp(test_args: list[typing.Any], expected: str) -> None:
 )
 def test_metric(test_args: list[typing.Any], expected: str) -> None:
     assert humanize.metric(*test_args) == expected
+
+
+def test_ordinal_negative_one_is_st() -> None:
+    assert humanize.ordinal(-1) == "-1st"
+
+
+def test_ordinal_negative_two_and_three_suffixes() -> None:
+    assert humanize.ordinal(-2) == "-2nd"
+    assert humanize.ordinal(-3) == "-3rd"
+
+
+def test_ordinal_negative_teens_are_th() -> None:
+    assert humanize.ordinal(-11) == "-11th"
+    assert humanize.ordinal(-12) == "-12th"
+    assert humanize.ordinal(-13) == "-13th"
+
+
+def test_ordinal_negative_larger_numbers_match_positive() -> None:
+    assert humanize.ordinal(-21) == "-21st"
+    assert humanize.ordinal(-101) == "-101st"
+    assert humanize.ordinal(-112) == "-112th"
+
+
+def test_ordinal_negative_matches_positive_prefix() -> None:
+    magnitudes = list(range(1, 121)) + [121, 122, 123]
+    for n in magnitudes:
+        assert humanize.ordinal(-n) == "-" + humanize.ordinal(n)
