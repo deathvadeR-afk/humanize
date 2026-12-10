@@ -204,6 +204,61 @@ def intcomma(value: NumberOrString, ndigits: int | None = None) -> str:
     return result
 
 
+def signed(value: NumberOrString, ndigits: int | None = None) -> str:
+    """Formats a number with an explicit sign: '+' if positive, '-' if negative.
+
+    Zero has no sign. Whole numbers show no decimals. When ndigits is given the
+    value is rounded to that many decimals first. Values that are not numbers,
+    and strings that int() or float() cannot read, are returned as str(value).
+
+    Examples:
+        ```pycon
+        >>> signed(5)
+        '+5'
+        >>> signed(-5)
+        '-5'
+        >>> signed(0)
+        '0'
+        >>> signed(2.567, 1)
+        '+2.6'
+        >>> signed(-0.04, 1)
+        '0'
+
+        ```
+
+    Args:
+        value (int, float, str): Number to format.
+        ndigits (int, None): Digits of precision for rounding after the decimal point.
+
+    Returns:
+        str: The number with an explicit sign.
+    """
+    import math
+
+    try:
+        if isinstance(value, str):
+            try:
+                value = int(value)
+            except ValueError:
+                value = float(value)
+        elif isinstance(value, bool):
+            value = int(value)
+        elif not isinstance(value, int):
+            value = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+
+    if not isinstance(value, int) and not math.isfinite(value):
+        return _format_not_finite(value)
+    if ndigits is not None:
+        value = round(value, ndigits)
+    if value == 0:
+        return "0"
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return f"{value:+}"
+
+
 powers = [10**x for x in (3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 100)]
 human_powers = (
     NS_("thousand", "thousand"),
